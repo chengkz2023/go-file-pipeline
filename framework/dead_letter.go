@@ -9,18 +9,18 @@ import (
 	"go.uber.org/zap"
 )
 
-// DeadLetterWriter is the contract for handling failed file processing.
-// Framework calls Write when a step fails; the implementation decides
-// how to persist and alert (file move, DB insert, notification, etc.).
+// DeadLetterWriter 是处理文件处理失败的契约。
+// 当步骤失败时框架调用 Write；实现决定如何持久化和告警
+//（文件移动、数据库写入、通知等）。
 type DeadLetterWriter interface {
 	Write(dataPath, triggerPath, reason string)
 }
 
-// FileDeadLetterWriter is the base implementation of DeadLetterWriter.
-// It moves the data and trigger files into DeadLetterDir and writes
-// a .dead.json record with failure metadata.
-// Business layers can embed this struct and override Write to add
-// DB inserts or alerting on top of the file move.
+// FileDeadLetterWriter 是 DeadLetterWriter 的基础实现。
+// 将数据和触发器文件移入 DeadLetterDir，并写入一份
+// 包含失败元数据的 .dead.json 记录。
+// 业务层可以嵌入此结构体并覆写 Write，在文件移动之上叠加
+// 数据库写入或告警逻辑。
 type FileDeadLetterWriter struct {
 	DeadLetterDir string
 	Log           *zap.Logger

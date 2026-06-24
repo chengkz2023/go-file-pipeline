@@ -6,18 +6,18 @@ import (
 	"path/filepath"
 )
 
-// PipelineJob is the unit of work passed to each StepHandler.
-// It contains the trigger file path (.ok or .json), the paired data file path,
-// and the raw JSON state content (populated only for .json triggers).
+// PipelineJob 是传递给每个 StepHandler 的工作单元。
+// 包含触发器文件路径（.ok 或 .json）、配对的数据文件路径，
+// 以及原始 JSON 状态内容（仅 .json 触发器时填充）。
 type PipelineJob struct {
 	TriggerPath string
 	DataPath    string
 	RawState    json.RawMessage
 }
 
-// LoadJob builds a PipelineJob from a trigger file path.
-// For .json triggers, it reads and populates RawState.
-// For .ok triggers (step 0), RawState remains nil.
+// LoadJob 从触发器文件路径构建 PipelineJob。
+// 对于 .json 触发器，读取并填充 RawState。
+// 对于 .ok 触发器（第 0 步），RawState 保持为 nil。
 func LoadJob(triggerPath, dataExt string) (PipelineJob, error) {
 	ext := filepath.Ext(triggerPath)
 	dataPath := triggerPath[:len(triggerPath)-len(ext)] + dataExt
@@ -37,8 +37,8 @@ func LoadJob(triggerPath, dataExt string) (PipelineJob, error) {
 	return job, nil
 }
 
-// SaveState atomically writes state as JSON to jsonPath.
-// Uses tmp + rename to prevent corrupted files on crash mid-write.
+// SaveState 将状态以 JSON 格式原子写入 jsonPath。
+// 使用 tmp + rename 方式，防止写入过程中崩溃产生损坏文件。
 func SaveState(jsonPath string, state any) error {
 	data, err := json.Marshal(state)
 	if err != nil {
@@ -51,8 +51,8 @@ func SaveState(jsonPath string, state any) error {
 	return os.Rename(tmp, jsonPath)
 }
 
-// TriggerToJson converts a trigger file path to a .json path.
-// E.g., "/dir/file.ok" → "/dir/file.json".
+// TriggerToJson 将触发器文件路径转换为 .json 路径。
+// 例如："/dir/file.ok" → "/dir/file.json"。
 func TriggerToJson(triggerPath string) string {
 	ext := filepath.Ext(triggerPath)
 	return triggerPath[:len(triggerPath)-len(ext)] + ".json"
