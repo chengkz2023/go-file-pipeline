@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find . -type f -not -path './.git/*' -not -path './.idea/*' 2>/dev/null | head -100)",
+      "Bash(git init:*)"
+    ]
+  }
+}
