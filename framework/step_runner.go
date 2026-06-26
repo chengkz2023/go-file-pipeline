@@ -38,10 +38,18 @@ func (r *StepRunner) Run(triggerPath string, workerID int) {
 
 	switch result {
 	case StepResultNext:
-		if err := moveToNext(dataPath, triggerPath, r.NextDir); err != nil {
+		// 若 handler 已将 .ok 替换为 .json（第 0 步的典型模式），
+		// 自动切换到 .json 作为新的触发器文件。
+		actualTrigger := triggerPath
+		if _, err := os.Stat(triggerPath); os.IsNotExist(err) {
+			if filepath.Ext(triggerPath) == ".ok" {
+				actualTrigger = TriggerToJson(triggerPath)
+			}
+		}
+		if err := moveToNext(dataPath, actualTrigger, r.NextDir); err != nil {
 			r.Log.Error("moveToNext failed",
 				zap.String("file", dataPath), zap.Error(err))
-			r.DeadLetter.Write(dataPath, triggerPath, "move_failed:"+err.Error())
+			r.DeadLetter.Write(dataPath, actualTrigger, "move_failed:"+err.Error())
 		}
 	case StepResultDiscard:
 		os.Remove(dataPath)

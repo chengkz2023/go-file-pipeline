@@ -155,6 +155,57 @@ func TestStepRunner_DeadLetter(t *testing.T) {
 	}
 }
 
+// step0Handler 模拟第 0 步：删除 .ok，创建 .json，返回 Next。
+type step0Handler struct{}
+
+func (s *step0Handler) Handle(triggerPath string, workerID int) (StepResult, string) {
+	jsonPath := TriggerToJson(triggerPath)
+	if err := SaveState(jsonPath, map[string]string{"step": "done"}); err != nil {
+		return StepResultDeadLetter, "save_failed"
+	}
+	os.Remove(triggerPath) // 删除 .ok
+	return StepResultNext, ""
+}
+
+func TestStepRunner_OkToJsonTransition(t *testing.T) {
+	dir := t.TempDir()
+	nextDir := filepath.Join(dir, "next")
+	tempDir := filepath.Join(dir, "temp")
+	os.MkdirAll(tempDir, os.ModePerm)
+
+	// 模拟 DirPoller 放入 temp/ 的 .ok + .zip 对
+	dataPath := filepath.Join(tempDir, "test.zip")
+	triggerPath := filepath.Join(tempDir, "test.ok")
+	os.WriteFile(dataPath, []byte("data"), 0644)
+	os.WriteFile(triggerPath, []byte("ok_content"), 0644)
+
+	spy := &spyDeadLetterWriter{}
+	runner := &StepRunner{
+		Handler:    &step0Handler{},
+		NextDir:    nextDir,
+		DeadLetter: spy,
+		Log:        zap.NewNop(),
+		DataExt:    ".zip",
+	}
+
+	runner.Run(triggerPath, 0)
+
+	// 验证：.json（而非 .ok）被移入 nextDir
+	if _, err := os.Stat(filepath.Join(nextDir, "test.json")); os.IsNotExist(err) {
+		t.Error("test.json should be in next dir")
+	}
+	if _, err := os.Stat(filepath.Join(nextDir, "test.ok")); !os.IsNotExist(err) {
+		t.Error("test.ok should NOT be in next dir (should have been deleted by handler)")
+	}
+	if _, err := os.Stat(filepath.Join(nextDir, "test.zip")); os.IsNotExist(err) {
+		t.Error("test.zip should be in next dir")
+	}
+	// 死信不应被触发
+	if len(spy.calls) != 0 {
+		t.Errorf("expected 0 dead letter calls, got %d", len(spy.calls))
+	}
+}
+
 func TestMoveToNext(t *testing.T) {
 	dir := t.TempDir()
 	nextDir := filepath.Join(dir, "next")
