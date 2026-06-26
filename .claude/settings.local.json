@@ -2,7 +2,22 @@
   "permissions": {
     "allow": [
       "Bash(find . -type f -not -path './.git/*' -not -path './.idea/*' 2>/dev/null | head -100)",
-      "Bash(git init:*)"
+      "Bash(git init:*)",
+      "Bash(bash ~/.claude/plugins/cache/superpowers-marketplace/superpowers/6.0.2/skills/subagent-driven-development/scripts/task-brief docs/superpowers/plans/2026-06-24-pipeline-framework.md 1)",
+      "Bash(go version:*)",
+      "Bash(go get:*)",
+      "Bash(go build:*)",
+      "Bash(git add:*)",
+      "Bash(bash ~/.claude/plugins/cache/superpowers-marketplace/superpowers/6.0.2/skills/subagent-driven-development/scripts/task-brief docs/superpowers/plans/2026-06-24-pipeline-framework.md 2)",
+      "Bash(go test:*)",
+      "Bash(bash ~/.claude/plugins/cache/superpowers-marketplace/superpowers/6.0.2/skills/subagent-driven-development/scripts/task-brief docs/superpowers/plans/2026-06-24-pipeline-framework.md 3)",
+      "Bash(git commit:*)",
+      "Bash(bash ~/.claude/plugins/cache/superpowers-marketplace/superpowers/6.0.2/skills/subagent-driven-development/scripts/task-brief docs/superpowers/plans/2026-06-24-pipeline-framework.md 5)",
+      "Bash(bash ~/.claude/plugins/cache/superpowers-marketplace/superpowers/6.0.2/skills/subagent-driven-development/scripts/task-brief docs/superpowers/plans/2026-06-24-pipeline-framework.md 6)",
+      "Bash(go mod:*)",
+      "Bash(go vet:*)",
+      "Bash(git remote:*)",
+      "Bash(git push:*)"
     ]
   }
 }
